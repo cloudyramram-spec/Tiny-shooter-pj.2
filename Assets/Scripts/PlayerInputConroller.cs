@@ -10,10 +10,9 @@ public class PlayerInputController : MonoBehaviour
     [SerializeField] float jumpForce = 6f;   // How strong the jump is
 
     [Header("Shooting")]
-    [SerializeField] GameObject bulletPrefab;  // The Bullet prefab to spawn
-    [SerializeField] Transform firePoint;      // Where bullets come out
+    [SerializeField] GameObject bulletPrefab;    // The Bullet prefab to spawn
+    [SerializeField] Transform firePoint;        // Where bullets come out
     [SerializeField] float fireCooldown = 0.25f; // Seconds between shots
-    [SerializeField] LayerMask clickableLayers;  // Which layers the mouse ray can hit (Ground)
 
     private Rigidbody rb;
     private Vector2 move;            // WASD input
@@ -22,7 +21,7 @@ public class PlayerInputController : MonoBehaviour
     private bool IsGrounded => groundContacts > 0;
 
     private Vector2 mousePos;        // Mouse position on the screen (2D)
-    private Vector3 lookAtPos;       // Mouse position in the 3D world (on the ground)
+    private Vector3 aimPoint;        // Where the mouse points in the 3D world, at gun height
     private bool isAttack;           // Left mouse button held down
     private float nextFireTime = 0f; // When we're allowed to shoot again
 
@@ -38,7 +37,6 @@ public class PlayerInputController : MonoBehaviour
         Aim();
 
         // Shoot while the button is held, but only every 'fireCooldown' seconds
-        // (otherwise it would create a bullet EVERY frame = ~60 per second!)
         if (isAttack && Time.time >= nextFireTime)
         {
             Fire();
@@ -60,24 +58,30 @@ public class PlayerInputController : MonoBehaviour
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
     }
 
-    // ---------- AIMING (L2_4) ----------
+    // ---------- AIMING (based on L2_4) ----------
     private void Aim()
     {
-        UpdateMousePosInWorld();       // Find where the mouse points on the ground
-        transform.LookAt(lookAtPos);   // Turn the player to face that point
+        UpdateMousePosInWorld();
+
+        // Turn the body towards the aim point, but only left/right (no tilting)
+        Vector3 lookPos = new Vector3(aimPoint.x, transform.position.y, aimPoint.z);
+        transform.LookAt(lookPos);
     }
 
     private void UpdateMousePosInWorld()
     {
-        // Shoot an invisible ray from the camera through the mouse cursor
+        // A ray from the camera through the mouse cursor (same as L2_4)
         Ray ray = Camera.main.ScreenPointToRay(mousePos);
 
-        // If the ray hits the ground, remember that point
-        if (Physics.Raycast(ray, out RaycastHit hit, 1000f, clickableLayers))
+        // Instead of hitting the ground, the ray hits an invisible flat plane
+        // at the height of the gun (the fire point).
+        // -> The aim point is always at bullet height, even when the cursor
+        //    is over an enemy, a platform or a gap.
+        Plane gunPlane = new Plane(Vector3.up, firePoint.position);
+
+        if (gunPlane.Raycast(ray, out float distance))
         {
-            // Use the hit's X and Z, but the PLAYER's own height (Y),
-            // so the player turns left/right but never tilts up/down
-            lookAtPos = new Vector3(hit.point.x, transform.position.y, hit.point.z);
+            aimPoint = ray.GetPoint(distance);   // The exact 3D point under the cursor
         }
     }
 
@@ -86,9 +90,11 @@ public class PlayerInputController : MonoBehaviour
     {
         nextFireTime = Time.time + fireCooldown;   // Start the cooldown
 
-        // Create a copy of the bullet prefab at the fire point,
-        // facing the same way as the player
-        Instantiate(bulletPrefab, firePoint.position, transform.rotation);
+        // Create the bullet at the fire point...
+        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
+
+        // ...and point it straight at the aim point (like the professor's LookAt in L2_4)
+        bullet.transform.LookAt(aimPoint);
     }
 
     // ---------- INPUT CALLBACKS (sent by Player Input) ----------
@@ -104,12 +110,12 @@ public class PlayerInputController : MonoBehaviour
 
     public void OnAttack(InputValue value)
     {
-        isAttack = value.isPressed;   // True when pressed, false when released
+        isAttack = value.isPressed;
     }
 
     public void OnMouseMove(InputValue value)
     {
-        mousePos = value.Get<Vector2>();   // Mouse position in screen pixels
+        mousePos = value.Get<Vector2>();
     }
 
     // ---------- GROUND CHECK (L2_3) ----------
@@ -124,12 +130,11 @@ public class PlayerInputController : MonoBehaviour
     }
 
     // ---------- DEBUG DRAWING (L2_4) ----------
-    // Draws a line from the fire point to the mouse position in the Scene view
-    // (only visible while developing, never in the final game)
+    // Draws the aim line in the Scene view (only while developing)
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.cyan;
-        if (firePoint) Gizmos.DrawLine(firePoint.position, lookAtPos);
-        Gizmos.DrawWireSphere(lookAtPos, 0.1f);
+        if (firePoint) Gizmos.DrawLine(firePoint.position, aimPoint);
+        Gizmos.DrawWireSphere(aimPoint, 0.1f);
     }
 }
