@@ -1,8 +1,10 @@
+// PlayerInputController
+
 using UnityEngine;
-using UnityEngine.InputSystem;   // New Input System (L2_2)
+using UnityEngine.InputSystem;   
 
 // Handles the player's movement, jumping, aiming and shooting.
-// Based on the professor's PlayerInputController (L2_2, L2_3, L2_4).
+
 public class PlayerInputController : MonoBehaviour
 {
     [Header("Movement")]
@@ -20,8 +22,8 @@ public class PlayerInputController : MonoBehaviour
     private int groundContacts = 0;  // Ground check counter
     private bool IsGrounded => groundContacts > 0;
 
-    private Vector2 mousePos;        // Mouse position on the screen (2D)
-    private Vector3 aimPoint;        // Where the mouse points in the 3D world, at gun height
+    private Vector2 mousePos;        // Mouse position on the screen 
+    private Vector3 aimPoint;        // Where the mouse points in the 3D world, gun height
     private bool isAttack;           // Left mouse button held down
     private float nextFireTime = 0f; // When we're allowed to shoot again
 
@@ -43,14 +45,18 @@ public class PlayerInputController : MonoBehaviour
         }
     }
 
-    // ---------- MOVEMENT ----------
+
+
+    // MOVEMENT
     private void Move()
     {
         Vector3 direction = new Vector3(move.x, 0, move.y);
         transform.Translate(direction * speed * Time.deltaTime, Space.World);
     }
 
-    // ---------- JUMP ----------
+
+
+    // JUMP 
     private void Jump()
     {
         jump = false;
@@ -58,25 +64,26 @@ public class PlayerInputController : MonoBehaviour
         rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
     }
 
-    // ---------- AIMING (based on L2_4) ----------
+
+
+    // AIMING 
     private void Aim()
     {
         UpdateMousePosInWorld();
 
-        // Turn the body towards the aim point, but only left/right (no tilting)
+        // Turn the body towards the aim point
         Vector3 lookPos = new Vector3(aimPoint.x, transform.position.y, aimPoint.z);
         transform.LookAt(lookPos);
     }
 
     private void UpdateMousePosInWorld()
     {
-        // A ray from the camera through the mouse cursor (same as L2_4)
+        // A ray from the camera through the mouse cursor 
         Ray ray = Camera.main.ScreenPointToRay(mousePos);
 
-        // Instead of hitting the ground, the ray hits an invisible flat plane
-        // at the height of the gun (the fire point).
-        // -> The aim point is always at bullet height, even when the cursor
-        //    is over an enemy, a platform or a gap.
+        /* Instead of hitting the ground, the ray hits an invisible flat lane
+         at the height of the gun 
+         over an enemy, a platform or a gap.*/
         Plane gunPlane = new Plane(Vector3.up, firePoint.position);
 
         if (gunPlane.Raycast(ray, out float distance))
@@ -85,19 +92,23 @@ public class PlayerInputController : MonoBehaviour
         }
     }
 
-    // ---------- SHOOTING (L2_4) ----------
+
+
+    // SHOOTING 
     private void Fire()
     {
         nextFireTime = Time.time + fireCooldown;   // Start the cooldown
 
-        // Create the bullet at the fire point...
+        // Create the bullet at the fire point
         GameObject bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.identity);
 
-        // ...and point it straight at the aim point (like the professor's LookAt in L2_4)
+        // and point it straight at the aim point 
         bullet.transform.LookAt(aimPoint);
     }
 
-    // ---------- INPUT CALLBACKS (sent by Player Input) ----------
+
+
+    // INPUT CALLBACKS (sent by Player Input)
     public void OnMove(InputValue value)
     {
         move = value.Get<Vector2>();
@@ -118,7 +129,9 @@ public class PlayerInputController : MonoBehaviour
         mousePos = value.Get<Vector2>();
     }
 
-    // ---------- GROUND CHECK (L2_3) ----------
+
+
+    // GROUND CHECK 
     private void OnTriggerEnter(Collider other)
     {
         groundContacts++;
@@ -129,8 +142,10 @@ public class PlayerInputController : MonoBehaviour
         groundContacts = Mathf.Max(0, groundContacts - 1);
     }
 
-    // ---------- DEBUG DRAWING (L2_4) ----------
-    // Draws the aim line in the Scene view (only while developing)
+
+
+    //  DEBUG DRAWING 
+    // Draws the aim line in the Scene view
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.cyan;

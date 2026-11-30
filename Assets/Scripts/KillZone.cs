@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// An invisible trigger under the level.
-// If the player falls into it, the player dies (requirement: "dies by falling").
+// An invisible trigger under the level, the player dies by falling
 public class KillZone : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)

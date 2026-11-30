@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.AI;   // For NavMeshAgent
 
-// Plays the robot's walk animation while the enemy is moving.
-// Goes on the robotSphere model (child of Enemy). Based on L2_6.
+// Plays the robot's walk animation while the enemy is moving
+// robotSphere model (child of Enemy)
 public class EnemyAnimation : MonoBehaviour
 {
-    private Animator anim;          // The robot's Animator
-    private NavMeshAgent agent;     // The NavMeshAgent is on the parent (Enemy)
+    private Animator anim;          // the robot's Animator
+    private NavMeshAgent agent;     // NavMeshAgent is on the parent (Enemy)
 
     void Awake()
     {
@@ -18,6 +18,6 @@ public class EnemyAnimation : MonoBehaviour
     {
         // Moving faster than a tiny amount -> walk, otherwise -> idle
         bool isMoving = agent.velocity.magnitude > 0.1f;
-        anim.SetBool("Walk_Anim", isMoving);   // SetBool() from L2_6
+        anim.SetBool("Walk_Anim", isMoving); 
     }
 }

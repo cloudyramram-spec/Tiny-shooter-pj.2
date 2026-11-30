@@ -1,7 +1,7 @@
 using UnityEngine;
 
-// Keeps a World Space canvas (like a health bar) always facing the camera.
-// From the professor's slides (L2_5).
+// keeps a  canvas (for the health bar) always facing the camera.
+
 public class CanvasRotationController : MonoBehaviour
 {
     void Update()

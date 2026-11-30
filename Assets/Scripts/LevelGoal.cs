@@ -1,11 +1,13 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;   // To load the next level (L2_3)
+using UnityEngine.SceneManagement;   // To load the next level 
 using TMPro;                         // For the UI texts
 
-// The level exit.
-// - Locked (red) until the player has collected enough coins in this level (BONUS POINT)
-// - Unlocked (green): touching it loads the next level
-// - In the LAST level: shows the congratulations screen with the score
+/* The level exit.
+ - Locked (red) until the player has collected enough coins in this level 
+ - Unlocked (green): touching it loads the next level
+ - In the LAST level: shows the congratulations screen with the score*/
+
+
 public class LevelGoal : MonoBehaviour
 {
     [Header("Exit requirement (bonus)")]
@@ -37,7 +39,7 @@ public class LevelGoal : MonoBehaviour
 
     void Update()
     {
-        // Show the player whether the exit is open: red = locked, green = unlocked
+        // Show the player whether the exit is open
         goalRenderer.material.color = IsUnlocked() ? unlockedColor : lockedColor;
     }
 
@@ -62,7 +64,7 @@ public class LevelGoal : MonoBehaviour
         levelDone = true;
         scoreBoard.SaveScore();                      // Carry the score to the next level
 
-        // Is there another level after this one in the Build Profiles list?
+        // Is there another level after this one
         int nextScene = SceneManager.GetActiveScene().buildIndex + 1;
 
         if (nextScene < SceneManager.sceneCountInBuildSettings)

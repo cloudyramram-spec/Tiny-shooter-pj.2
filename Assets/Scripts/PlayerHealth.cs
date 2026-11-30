@@ -1,8 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;   // For the heart images (UI step later)
 
-// The player's lives. When they reach 0, the player dies and the level restarts.
-// Based on the professor's PlayerHealth (L2_5).
+// The player's lives. When they reach 0, the player dies and the level restarts
+
 public class PlayerHealth : MonoBehaviour
 {
     [SerializeField] int maxLives = 3;       // How many hits the player can take
@@ -39,7 +39,7 @@ public class PlayerHealth : MonoBehaviour
         UpdateLivesBar();
         Debug.Log("Player died!");
 
-        // Ask the LevelController to restart the level (L2_3)
+        // Ask the LevelController to restart the level 
         LevelController levelController = FindAnyObjectByType<LevelController>();
         if (levelController) levelController.TriggerReloadLevel();
 
@@ -47,7 +47,7 @@ public class PlayerHealth : MonoBehaviour
         gameObject.SetActive(false);
     }
 
-    // Shows one heart per remaining life (L2_5)
+    // Shows one heart per remaining life 
     private void UpdateLivesBar()
     {
         if (livesBar == null) return;        // No hearts assigned yet -> skip
