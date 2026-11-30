@@ -32,6 +32,7 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // Draws a purple sphere in the Scene view where enemies appear
+    private void OnDrawGizmos()
     {
         Gizmos.color = Color.magenta;
         Gizmos.DrawWireSphere(transform.position + Vector3.up, 0.5f);
