@@ -5,11 +5,11 @@ using UnityEngine.UI;   // For the heart images (UI step later)
 
 public class PlayerHealth : MonoBehaviour
 {
-    [SerializeField] int maxLives = 3;       // How many hits the player can take
-    [SerializeField] Image[] livesBar;       // Heart images (we fill this in the UI step)
+    [SerializeField] int maxLives = 3;       // player's hp
+    [SerializeField] Image[] livesBar;       // holds the hearts (images)
 
     private int lives;                       // Current lives
-    private bool isDead = false;             // So we don't die twice
+    private bool isDead = false;             // so the player doesn't die twice
 
     void Start()
     {
@@ -23,13 +23,13 @@ public class PlayerHealth : MonoBehaviour
         if (isDead) return;
 
         lives -= amount;
-        if (lives < 0) lives = 0;            // Never below 0
+        if (lives < 0) lives = 0;            // never go below 0
         UpdateLivesBar();
 
         if (lives == 0) Die();
     }
 
-    // Called when lives reach 0, or by the KillZone when falling
+    // Called when 0 hp, or by the KillZone when falling
     public void Die()
     {
         if (isDead) return;
@@ -50,7 +50,7 @@ public class PlayerHealth : MonoBehaviour
     // Shows one heart per remaining life 
     private void UpdateLivesBar()
     {
-        if (livesBar == null) return;        // No hearts assigned yet -> skip
+        if (livesBar == null) return;        // skip if no hearts assigned 
 
         for (int i = 0; i < livesBar.Length; i++)
         {

@@ -23,12 +23,12 @@ public class LevelGoal : MonoBehaviour
     [SerializeField] TMP_Text winText;               // Text inside the win panel
 
     private ScoreBoardManager scoreBoard;
-    private Renderer goalRenderer;                   // To change the goal's colour
-    private bool levelDone = false;
+    private Renderer goalRenderer;                   // holds the goal's colour
+    private bool levelDone = false;        //so that the level can't be completed twice
 
     void Start()
     {
-        Time.timeScale = 1f;   // Make sure the game isn't frozen (we freeze it on the win screen)
+        Time.timeScale = 1f;   // Make sure the game isn't frozen 0=frozen
 
         scoreBoard = FindAnyObjectByType<ScoreBoardManager>();
         goalRenderer = GetComponent<Renderer>();
@@ -39,7 +39,8 @@ public class LevelGoal : MonoBehaviour
 
     void Update()
     {
-        // Show the player whether the exit is open
+        // Show the player whether the exit is open, 
+        // after the last coin collected, instantly open/changes to green
         goalRenderer.material.color = IsUnlocked() ? unlockedColor : lockedColor;
     }
 
@@ -50,10 +51,10 @@ public class LevelGoal : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (levelDone) return;                       // Already finished
-        if (!other.CompareTag("Player")) return;     // Only the player can use the exit
+        if (levelDone) return;                       // prevents loading the same lvl twice
+        if (!other.CompareTag("Player")) return;     // only the player can use the exit
 
-        // Not enough coins yet -> tell the player and do nothing
+        // Not enough coins, shows the message
         if (!IsUnlocked())
         {
             ShowMessage("You need " + coinsRequired + " coins to open the exit! ("
@@ -62,26 +63,26 @@ public class LevelGoal : MonoBehaviour
         }
 
         levelDone = true;
-        scoreBoard.SaveScore();                      // Carry the score to the next level
+        scoreBoard.SaveScore();                      // carries the score to the next level
 
-        // Is there another level after this one
+        //the next level (+1) scene 0->scene 1 (lvl 1 to lvl 2 and stops since htere is no lvl 3)
         int nextScene = SceneManager.GetActiveScene().buildIndex + 1;
 
-        if (nextScene < SceneManager.sceneCountInBuildSettings)
+        if (nextScene < SceneManager.sceneCountInBuildSettings) //for how many scenes in Built profiles
         {
             SceneManager.LoadScene(nextScene);       // Go to the next level
         }
         else
         {
-            ShowWinScreen();                         // This was the last level -> we won!
+            ShowWinScreen();                         //if there is no lvl after, the congrats text appears
         }
     }
 
     private void ShowWinScreen()
     {
-        if (winPanel) winPanel.SetActive(true);
+        if (winPanel) winPanel.SetActive(true); //activates the congrats screen
         if (winText) winText.text = "Congratulations!\nYou completed the game!\n\nCoins: " + scoreBoard.Score;
-
+             //+ showing the score from both lvls coins collected in both 
         Time.timeScale = 0f;   // Freeze the game (enemies, portal, player all stop)
     }
 

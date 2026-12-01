@@ -27,10 +27,10 @@ public class ScoreBoardManager : MonoBehaviour
         // If this is the first level, start a fresh game from 0
         if (SceneManager.GetActiveScene().buildIndex == 0) savedScore = 0;
 
+
         /* Start this level with the score from previous levels.
          (If the player dies, the level reloads and the coins collected
         in this attempt are lost -> back to savedScore)*/
-
         score = savedScore;
         startScore = savedScore;
         UpdateText();
@@ -39,8 +39,8 @@ public class ScoreBoardManager : MonoBehaviour
     // Called by coins when the player picks them up
     public void IncreaseScore(int amount)
     {
-        score += amount;
-        UpdateText();
+        score += amount; //adds the point
+        UpdateText();  //then updates the text
     }
 
     // Called by the goal when the level is completed

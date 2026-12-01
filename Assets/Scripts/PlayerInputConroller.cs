@@ -3,7 +3,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;   
 
-// Handles the player's movement, jumping, aiming and shooting.
+// Handles the player's movement, jumping, aiming and shooting
 
 public class PlayerInputController : MonoBehaviour
 {
@@ -50,8 +50,11 @@ public class PlayerInputController : MonoBehaviour
     // MOVEMENT
     private void Move()
     {
-        Vector3 direction = new Vector3(move.x, 0, move.y);
+        Vector3 direction = new Vector3(move.x, 0, move.y); 
+        //only moving on the ground, z is 0, since jump goes up
         transform.Translate(direction * speed * Time.deltaTime, Space.World);
+         //keeps the speed 
+         //w means ^"up" not towards the mouse and so on
     }
 
 
@@ -60,8 +63,8 @@ public class PlayerInputController : MonoBehaviour
     private void Jump()
     {
         jump = false;
-        if (!IsGrounded) return;
-        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        if (!IsGrounded) return; //no jumping unless touching the ground
+        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse); //instant push, gravity brings the player down
     }
 
 
@@ -73,7 +76,7 @@ public class PlayerInputController : MonoBehaviour
 
         // Turn the body towards the aim point
         Vector3 lookPos = new Vector3(aimPoint.x, transform.position.y, aimPoint.z);
-        transform.LookAt(lookPos);
+        transform.LookAt(lookPos); //turns only left ans right, doesn't tilt
     }
 
     private void UpdateMousePosInWorld()
@@ -82,8 +85,7 @@ public class PlayerInputController : MonoBehaviour
         Ray ray = Camera.main.ScreenPointToRay(mousePos);
 
         /* Instead of hitting the ground, the ray hits an invisible flat lane
-         at the height of the gun 
-         over an enemy, a platform or a gap.*/
+         at the height of the gun ->*/
         Plane gunPlane = new Plane(Vector3.up, firePoint.position);
 
         if (gunPlane.Raycast(ray, out float distance))
@@ -111,22 +113,22 @@ public class PlayerInputController : MonoBehaviour
     // INPUT CALLBACKS (sent by Player Input)
     public void OnMove(InputValue value)
     {
-        move = value.Get<Vector2>();
+        move = value.Get<Vector2>(); //reads WASD, called when they key are pressed
     }
 
     public void OnJump(InputValue value)
     {
-        jump = value.isPressed;
+        jump = value.isPressed; //when SPACE is pressed
     }
 
     public void OnAttack(InputValue value)
     {
-        isAttack = value.isPressed;
+        isAttack = value.isPressed;  //press to shoot release to stop
     }
 
     public void OnMouseMove(InputValue value)
     {
-        mousePos = value.Get<Vector2>();
+        mousePos = value.Get<Vector2>(); //the mouse screen position
     }
 
 
